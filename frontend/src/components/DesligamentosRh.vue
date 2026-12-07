@@ -50,7 +50,7 @@
       </div>
       <p v-if="msgConfig" class="text-xs font-medium" :class="msgConfigErro ? 'text-rose-700' : 'text-emerald-700'">{{ msgConfig }}</p>
 
-      <form class="grid grid-cols-1 lg:grid-cols-2 gap-3" @submit.prevent="salvarLinks">
+      <form class="grid grid-cols-1 gap-3" @submit.prevent="salvarLinks">
         <label v-for="t in tiposLink" :key="t.id" class="block min-w-0">
           <span class="flex items-center justify-between gap-2 text-xs font-medium text-slate-600 mb-1">
             <span>{{ t.rotulo }}</span>
@@ -58,7 +58,7 @@
           </span>
           <input v-model="formLinks[t.id]" type="url" inputmode="url" :disabled="!podeEditar" :placeholder="config.links_padrao[t.id] + ' (padrão)'" class="w-full h-11 px-3 rounded-xl border border-slate-200 bg-white text-sm outline-none focus:border-slate-400 disabled:bg-slate-50" />
         </label>
-        <div v-if="podeEditar" class="lg:col-span-2 flex justify-end">
+        <div v-if="podeEditar" class="flex justify-end">
           <button type="submit" :disabled="salvandoLinks || !linksMudaram" class="h-10 px-5 rounded-full bg-[#9c2337] hover:bg-[#831b2d] disabled:opacity-50 disabled:cursor-not-allowed text-white text-sm font-semibold cursor-pointer">{{ salvandoLinks ? 'Salvando...' : 'Salvar links' }}</button>
         </div>
       </form>
