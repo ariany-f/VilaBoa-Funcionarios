@@ -34,9 +34,10 @@
     <!-- ===================== CADERNOS ===================== -->
     <ComunicadosRh v-else-if="aba === 'comunicados'" :colaborador="colaborador" />
 
-    <div v-else-if="aba === 'homologacao'" class="space-y-5">
-      <DesligamentosRh :colaborador="colaborador" />
-      <HomologacaoRh :colaborador="colaborador" />
+    <!-- Aviso de desligamento de um lado, homologação sindical do outro -->
+    <div v-else-if="aba === 'homologacao'" class="grid grid-cols-1 xl:grid-cols-2 gap-5 items-start">
+      <DesligamentosRh :colaborador="colaborador" class="min-w-0" />
+      <HomologacaoRh :colaborador="colaborador" class="min-w-0" />
     </div>
 
     <EpisRh v-else-if="aba === 'epi'" :colaborador="colaborador" />
