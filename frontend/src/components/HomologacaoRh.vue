@@ -28,8 +28,8 @@
       <p class="text-sm text-slate-500">{{ busca ? 'Nenhum agendamento encontrado para essa busca.' : 'Nenhum agendamento nesta aba.' }}</p>
       <button v-if="!busca && aba === 'aguardando' && pode(colaborador, 'rh_cadernos', 'publicar')" type="button" @click="abrirNovo" class="text-sm font-semibold text-[#9c2337] hover:underline cursor-pointer">Pedir a um colaborador que agende</button>
     </div>
-    <ul v-else class="grid grid-cols-1 gap-3 md:grid-cols-2">
-      <li v-for="h in visiveis" :key="h.id" class="bg-white rounded-2xl border border-slate-200 p-5 flex flex-col gap-3">
+    <ul v-else class="flex flex-col gap-3">
+      <li v-for="h in visiveis" :key="h.id" class="bg-white rounded-2xl border border-slate-200 p-5 flex flex-col gap-3 lg:grid lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)_auto] lg:items-center lg:gap-6">
         <div class="flex items-start gap-3">
           <span v-if="h.data_hora" class="w-11 h-11 rounded-xl bg-slate-100 text-slate-700 flex flex-col items-center justify-center shrink-0 leading-none">
             <span class="text-[10px] font-bold uppercase text-[#9c2337]">{{ mesCurto(h.data_hora) }}</span>
@@ -59,11 +59,12 @@
           <p v-else-if="ativo(h)">{{ h.lembrete_enviado_em ? 'Lembrete já enviado em ' + dataBr(h.lembrete_enviado_em) : 'Lembrete automático ' + h.lembrete_dias + (h.lembrete_dias === 1 ? ' dia' : ' dias') + ' antes' }}</p>
           <p v-if="h.status === 'cancelado' && h.motivo_alteracao">Motivo do cancelamento: {{ h.motivo_alteracao }}</p>
         </div>
-        <a v-if="h.link && h.data_hora && ativo(h)" :href="h.link" target="_blank" rel="noopener" class="h-10 rounded-xl bg-[#9c2337] hover:bg-[#831b2d] text-white text-sm font-semibold flex items-center justify-center gap-1.5">
+        <div class="flex flex-col gap-2 lg:items-end lg:w-72">
+        <a v-if="h.link && h.data_hora && ativo(h)" :href="h.link" target="_blank" rel="noopener" class="h-10 px-4 w-full rounded-xl bg-[#9c2337] hover:bg-[#831b2d] text-white text-sm font-semibold flex items-center justify-center gap-1.5">
           Acessar homologação on-line
           <AppIcon name="chevron-right" size="14" />
         </a>
-        <div class="flex flex-wrap gap-1 pt-2 border-t border-slate-100 -mx-1">
+        <div class="flex flex-wrap gap-1 pt-2 border-t border-slate-100 -mx-1 lg:border-t-0 lg:pt-0 lg:mx-0 lg:justify-end">
           <template v-if="ativo(h) && pode(colaborador, 'rh_cadernos', 'editar')">
             <button type="button" @click="reenviar(h)" :disabled="ocupado === h.id" class="acao">{{ h.status === 'aguardando' ? 'Reenviar pedido' : 'Reenviar mensagem' }}</button>
             <button type="button" @click="abrirRemarcar(h)" class="acao">{{ h.status === 'aguardando' ? 'Agendar pelo colaborador' : 'Remarcar' }}</button>
@@ -71,7 +72,8 @@
             <button type="button" @click="abrirCancelar(h)" class="acao hover:!bg-rose-50 hover:!text-rose-700">Cancelar</button>
           </template>
           <button type="button" @click="detalhes = h" class="acao">Detalhes</button>
-          <button v-if="pode(colaborador, 'rh_cadernos', 'remover')" type="button" @click="paraRemover = h" class="acao hover:!bg-rose-50 hover:!text-rose-700 ml-auto">Remover</button>
+          <button v-if="pode(colaborador, 'rh_cadernos', 'remover')" type="button" @click="paraRemover = h" class="acao hover:!bg-rose-50 hover:!text-rose-700 ml-auto lg:ml-0">Remover</button>
+        </div>
         </div>
       </li>
     </ul>
