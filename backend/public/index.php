@@ -2027,6 +2027,20 @@ if ($method === 'POST' && $route === '/desligamento/agendado') {
     exit;
 }
 
+// Homologação no sindicato: o colaborador informa o dia e o horário que combinou (o RH vê no painel)
+if ($method === 'POST' && $route === '/desligamento/homologacao') {
+    $resp = $homologacaoService->agendarPeloColaborador($colaboradorLogado, is_array($body) ? $body : []);
+    if (!empty($resp['erro'])) {
+        http_response_code($resp['status'] ?? 400);
+        $resp = ['erro' => $resp['erro']];
+    } else {
+        registrarAuditoriaLgpd('COLABORADOR_HOMOLOGACAO_AGENDADA', $colaboradorLogado['matricula'], ['id' => $resp['homologacao']['id']]);
+        $resp = ['sucesso' => true, 'desligamento' => $desligamentoService->paraColaborador($colaboradorLogado)];
+    }
+    echo json_encode($resp, JSON_UNESCAPED_UNICODE);
+    exit;
+}
+
 if ($method === 'GET' && $route === '/desligamento/guia') {
     $guia = $desligamentoService->caminhoDoGuia($colaboradorLogado);
     if (!$guia) {

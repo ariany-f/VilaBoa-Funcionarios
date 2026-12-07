@@ -1996,7 +1996,8 @@ async function carregarDesligamento(token) {
 }
 function desligamentoAtualizado(d) {
   desligamento.value = d;
-  if (!d.mostrar) desligamentoModalAberto.value = false;
+  // Depois de informar a homologação no sindicato, o aviso fica aberto para mostrar a confirmação
+  if (!d.mostrar && !d.homologacao?.sindical) desligamentoModalAberto.value = false;
 }
 
 // Progresso de leitura dos cadernos exibido no menu lateral
@@ -2069,12 +2070,22 @@ function carregarPendencias() {
 // Notificações do cabeçalho: holerites não lidos, espelhos para assinar e cadernos para ler
 const notificacoes = computed(() => {
   const lista = [];
+  const sindical = desligamento.value?.homologacao?.sindical;
   if (desligamento.value?.mostrar) {
     lista.push({
       titulo: 'Agende sua homologação',
-      descricao: 'Homologação com o DP e retirada da documentação',
+      descricao: sindical ? 'Homologação no sindicato e retirada da documentação' : 'Homologação com o DP e retirada da documentação',
       icone: 'calendar',
       cor: 'bg-rose-50 text-[#9c2337]',
+      obrigatorio: false,
+      acao: () => { desligamentoModalAberto.value = true; }
+    });
+  } else if (sindical && ['agendado', 'enviado'].includes(sindical.status) && sindical.data_hora) {
+    lista.push({
+      titulo: 'Sua homologação no sindicato',
+      descricao: `${sindical.data_hora.slice(0, 10).split('-').reverse().join('/')} às ${sindical.data_hora.slice(11, 16)} · ${sindical.sindicato}`,
+      icone: 'calendar',
+      cor: 'bg-emerald-50 text-emerald-700',
       obrigatorio: false,
       acao: () => { desligamentoModalAberto.value = true; }
     });

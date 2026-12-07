@@ -1,6 +1,7 @@
 <?php
 /**
- * Lembretes automáticos de homologação sindical (WhatsApp + e-mail do funcionário).
+ * Lembretes automáticos de homologação sindical (WhatsApp + e-mail do funcionário):
+ * lembrete antes da data agendada e, para quem ainda não agendou pelo portal, um lembrete para agendar.
  *
  * Agende no Agendador de Tarefas do Windows (ou cron) para rodar de hora em hora, por exemplo:
  *   schtasks /Create /SC HOURLY /TN "VilaBoa Lembretes Homologacao" /TR "php C:\caminho\backend\cron\lembretes_homologacao.php"
