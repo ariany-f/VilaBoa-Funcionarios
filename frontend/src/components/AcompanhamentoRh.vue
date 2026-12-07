@@ -72,17 +72,16 @@
       <div class="grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_440px] gap-4 items-start">
         <div class="min-w-0 space-y-4">
         <!-- ===================== MANCHETE ===================== -->
-        <header class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#141414] via-[#2b1117] to-[#9c2337] text-white p-4 sm:p-5">
-          <div class="absolute -right-16 -top-16 w-64 h-64 rounded-full bg-white/5" aria-hidden="true"></div>
+        <header class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-white to-[#FBF0F2] border border-[#f1dde2] text-slate-900 p-4 sm:p-5">
           <div class="relative flex flex-row items-center gap-4">
             <div class="flex-1 min-w-0">
               
               <h3 class="text-base sm:text-xl font-semibold leading-snug tracking-tight">{{ manchete }}</h3>
-              <p class="mt-1.5 text-xs sm:text-[13px] text-white/75 leading-snug">{{ submanchete }}</p>
+              <p class="mt-1.5 text-xs sm:text-[13px] text-slate-600 leading-snug">{{ submanchete }}</p>
             </div>
             <div class="flex items-center gap-3 shrink-0">
-              <Rosca :ok="emDia" :total="lista.length" :tamanho="76" :espessura="9" cor="#34d399" cor-fundo="rgba(255,255,255,.18)" cor-texto="fill-white" :rotulo="`${pct(emDia, lista.length)}% dos colaboradores em dia`" class="drop-shadow" />
-              <p class="hidden md:block text-[11px] text-white/70 max-w-[8rem] leading-snug">{{ emDia }} de {{ lista.length }} em dia, sem pendência obrigatória</p>
+              <Rosca :ok="emDia" :total="lista.length" :tamanho="76" :espessura="9" cor="#10b981" cor-fundo="#f3dfe4" cor-texto="fill-slate-900" :rotulo="`${pct(emDia, lista.length)}% dos colaboradores em dia`" />
+              <p class="hidden md:block text-[11px] text-slate-500 max-w-[8rem] leading-snug">{{ emDia }} de {{ lista.length }} em dia, sem pendência obrigatória</p>
             </div>
           </div>
         </header>

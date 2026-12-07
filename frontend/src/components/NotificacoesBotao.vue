@@ -3,7 +3,7 @@
     <button
       type="button"
       @click="alternar"
-      class="relative w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 active:bg-white/20 text-white flex items-center justify-center transition border border-white/20 cursor-pointer active:scale-95"
+      class="relative w-9 h-9 rounded-full bg-white hover:bg-[#FBF0F2] active:bg-[#FBF0F2] text-slate-700 flex items-center justify-center transition border border-[#ead3d9] cursor-pointer active:scale-95"
       :title="itens.length ? itens.length + ' pendência(s)' : 'Sem pendências'"
       aria-label="Notificações"
       :aria-expanded="aberto"
@@ -11,7 +11,7 @@
       <AppIcon name="bell" size="16" />
       <span
         v-if="itens.length"
-        class="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-[#9c2337] text-white text-[10px] font-semibold flex items-center justify-center ring-2 ring-[#141414]"
+        class="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-[#9c2337] text-white text-[10px] font-semibold flex items-center justify-center ring-2 ring-white"
       >
         {{ itens.length > 99 ? '99+' : itens.length }}
       </span>
