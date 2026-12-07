@@ -3,6 +3,7 @@
 namespace App\Services;
 
 require_once __DIR__ . '/EmpresaService.php';
+require_once __DIR__ . '/HomologacaoService.php';
 
 /**
  * Alerta de desligamento no Portal do Colaborador.
@@ -10,6 +11,9 @@ require_once __DIR__ . '/EmpresaService.php';
  * Quando chega a data de demissão, o colaborador vê um aviso (modal) com os links do Bookings (Outlook)
  * para agendar a homologação com o DP e a retirada da documentação, e o Guia de Desligamento da empresa.
  * Ele marca "Já agendei" em cada um; com os dois agendados o aviso some.
+ * Quando o RH indica que a homologação é no sindicato (HomologacaoService), o item de homologação
+ * vira um formulário no próprio portal: o colaborador informa dia, horário, local/link e o RH vê no painel.
+ * O aviso também aparece antes da data de demissão se houver pedido de homologação sindical aguardando.
  *
  * Data de demissão, nesta ordem: campo data_demissao do cadastro do colaborador (integração),
  * desligamento registrado pelo RH no painel (data/desligamentos.json) ou a data informada
@@ -238,10 +242,11 @@ class DesligamentoService
     {
         $data = $this->dataDemissao($colab);
         $reg = $this->registro($colab['matricula']) ?? [];
-        $homologacaoRh = $this->homologacaoDoRh($colab['matricula']);
-        $homologacaoOk = !empty($reg['homologacao_agendada_em']) || $homologacaoRh !== null;
+        $sindical = (new HomologacaoService($this->colaboradores))->doColaborador($colab['matricula']);
+        $sindicalAgendada = $sindical !== null && $sindical['status'] !== 'aguardando';
+        $homologacaoOk = !empty($reg['homologacao_agendada_em']) || $sindicalAgendada;
         $documentosOk = !empty($reg['documentos_agendados_em']);
-        $chegou = $data !== null && $data <= date('Y-m-d');
+        $chegou = ($data !== null && $data <= date('Y-m-d')) || ($sindical !== null && $sindical['status'] === 'aguardando');
 
         return [
             'mostrar' => $chegou && !($homologacaoOk && $documentosOk),
@@ -251,8 +256,19 @@ class DesligamentoService
             'homologacao' => [
                 'agendado' => $homologacaoOk,
                 'agendado_em' => $reg['homologacao_agendada_em'] ?? null,
-                // Se o RH já marcou a homologação no sindicato pelo painel, mostra os dados dela
-                'pelo_rh' => $homologacaoRh ? ['data_hora' => $homologacaoRh['data_hora'], 'sindicato' => $homologacaoRh['sindicato'], 'local' => $homologacaoRh['local'] ?? ''] : null,
+                // Homologação no sindicato: o colaborador agenda pelo portal (no lugar do link do DP)
+                'sindical' => $sindical ? [
+                    'status' => $sindical['status'],
+                    'sindicato' => $sindical['sindicato'] ?? '',
+                    'local' => $sindical['local'] ?? '',
+                    'link' => $sindical['link'] ?? '',
+                    'data_hora' => $sindical['data_hora'] ?? '',
+                    'agendado_por' => $sindical['agendado_por'] ?? null,
+                    'documentos' => $sindical['documentos'] ?? [],
+                    'observacoes' => $sindical['observacoes'] ?? '',
+                    'telefone' => $sindical['telefone'] ?? '',
+                    'email' => $sindical['email'] ?? '',
+                ] : null,
             ],
             'documentos' => ['agendado' => $documentosOk, 'agendado_em' => $reg['documentos_agendados_em'] ?? null],
             'tem_guia' => $this->caminhoDoGuia($colab) !== null,
@@ -368,14 +384,6 @@ class DesligamentoService
         if (!empty($colab['data_demissao'])) return 'cadastro';
         if (!empty($this->registro($colab['matricula'])['data_demissao'])) return 'rh';
         return 'homologacao';
-    }
-
-    private function homologacaoDoRh(string $matricula): ?array
-    {
-        foreach ($this->homologacoes() as $h) {
-            if ($h['matricula'] === $matricula && in_array($h['status'], ['agendado', 'enviado', 'realizado'], true)) return $h;
-        }
-        return null;
     }
 
     private function homologacoes(): array

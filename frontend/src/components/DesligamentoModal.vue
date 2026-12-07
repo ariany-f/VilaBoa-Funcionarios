@@ -10,7 +10,8 @@
           <h3 id="desligamento-titulo" class="text-xl font-semibold text-slate-900 tracking-tight">Agende sua homologação</h3>
           <p class="text-xs text-slate-600 leading-relaxed">
             Seu desligamento da {{ dados.empresa }}<template v-if="dados.data_demissao"> foi registrado em {{ dataBr(dados.data_demissao) }}</template>.
-            Para concluir, agende pelos links abaixo e depois toque em <strong>Já agendei</strong>.
+            <template v-if="sindical">Para concluir, agende os itens abaixo. A homologação é no sindicato: combine o dia e o horário com ele e informe aqui.</template>
+            <template v-else>Para concluir, agende pelos links abaixo e depois toque em <strong>Já agendei</strong>.</template>
           </p>
         </div>
 
@@ -23,18 +24,72 @@
               <div class="min-w-0 flex-1">
                 <h4 class="text-sm font-semibold text-slate-900">{{ item.titulo }}</h4>
                 <p class="text-xs text-slate-500 leading-relaxed">{{ item.agendado ? item.feito : item.descricao }}</p>
+                <a v-if="item.sindical && item.agendado && sindical.link" :href="sindical.link" target="_blank" rel="noopener" class="inline-block mt-1 text-xs font-semibold text-[#9c2337] hover:underline break-all">{{ sindical.link }}</a>
               </div>
             </div>
-            <div v-if="!item.agendado" class="flex flex-col sm:flex-row gap-2">
-              <a :href="item.link" target="_blank" rel="noopener" class="sm:flex-1 h-11 rounded-xl bg-[#9c2337] hover:bg-[#831b2d] text-white text-sm font-semibold flex items-center justify-center gap-1.5">
-                Abrir agenda
+
+            <!-- Homologação no sindicato: o colaborador registra o dia e o horário aqui no portal -->
+            <template v-if="item.sindical">
+              <form v-if="editando" class="space-y-2.5" @submit.prevent="agendarSindicato">
+                <label class="block text-xs font-medium text-slate-700 space-y-1">
+                  <span>Sindicato</span>
+                  <input v-model="form.sindicato" type="text" maxlength="120" required class="campo" placeholder="Nome do sindicato" />
+                </label>
+                <label class="block text-xs font-medium text-slate-700 space-y-1">
+                  <span>Data e horário que você agendou</span>
+                  <input v-model="form.data_hora" type="datetime-local" :min="agoraLocal()" required class="campo" />
+                </label>
+                <label class="block text-xs font-medium text-slate-700 space-y-1">
+                  <span>Endereço <span class="text-slate-400 font-normal">(se for presencial)</span></span>
+                  <input v-model="form.local" type="text" maxlength="200" class="campo" placeholder="Rua, número, bairro, cidade" />
+                </label>
+                <label class="block text-xs font-medium text-slate-700 space-y-1">
+                  <span>Link da reunião <span class="text-slate-400 font-normal">(se for on-line)</span></span>
+                  <input v-model="form.link" type="text" inputmode="url" maxlength="500" class="campo" placeholder="https://..." />
+                </label>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <label class="block text-xs font-medium text-slate-700 space-y-1">
+                    <span>Seu WhatsApp</span>
+                    <input v-model="form.telefone" type="tel" maxlength="30" class="campo" placeholder="(00) 00000-0000" />
+                  </label>
+                  <label class="block text-xs font-medium text-slate-700 space-y-1">
+                    <span>Seu e-mail</span>
+                    <input v-model="form.email" type="email" maxlength="150" class="campo" placeholder="nome@email.com" />
+                  </label>
+                </div>
+                <p class="text-[11px] text-slate-400">Você recebe a confirmação e um lembrete antes da data nesses contatos.</p>
+                <div class="flex flex-col sm:flex-row gap-2">
+                  <button type="submit" :disabled="salvando === 'sindical'" class="sm:flex-1 h-11 rounded-xl bg-[#9c2337] hover:bg-[#831b2d] text-white text-sm font-semibold cursor-pointer disabled:opacity-60">
+                    {{ salvando === 'sindical' ? 'Salvando...' : 'Confirmar agendamento' }}
+                  </button>
+                  <button v-if="item.agendado" type="button" @click="editando = false" class="sm:flex-1 h-11 rounded-xl border border-slate-300 hover:bg-slate-50 text-slate-700 text-sm font-semibold cursor-pointer">Voltar</button>
+                </div>
+              </form>
+              <button v-else-if="!item.agendado" type="button" @click="abrirForm" class="w-full h-11 rounded-xl bg-[#9c2337] hover:bg-[#831b2d] text-white text-sm font-semibold flex items-center justify-center gap-1.5 cursor-pointer">
+                Informar dia e horário
                 <AppIcon name="chevron-right" size="14" />
-              </a>
-              <button type="button" @click="marcar(item.tipo, true)" :disabled="salvando === item.tipo" class="sm:flex-1 h-11 rounded-xl border border-slate-300 hover:bg-slate-50 text-slate-700 text-sm font-semibold cursor-pointer disabled:opacity-60">
-                {{ salvando === item.tipo ? 'Salvando...' : 'Já agendei' }}
               </button>
-            </div>
-            <button v-else-if="item.podeDesfazer" type="button" @click="marcar(item.tipo, false)" class="text-[11px] text-slate-500 underline cursor-pointer">Ainda não agendei</button>
+              <template v-else>
+                <div v-if="sindical.documentos.length" class="text-xs text-slate-600">
+                  <p class="font-medium text-slate-700 mb-0.5">Leve os documentos:</p>
+                  <ul class="list-disc pl-5 space-y-0.5"><li v-for="doc in sindical.documentos" :key="doc">{{ doc }}</li></ul>
+                </div>
+                <button v-if="sindical.status !== 'realizado'" type="button" @click="abrirForm" class="text-[11px] text-slate-500 underline cursor-pointer">Mudou a data? Alterar agendamento</button>
+              </template>
+            </template>
+
+            <template v-else>
+              <div v-if="!item.agendado" class="flex flex-col sm:flex-row gap-2">
+                <a :href="item.link" target="_blank" rel="noopener" class="sm:flex-1 h-11 rounded-xl bg-[#9c2337] hover:bg-[#831b2d] text-white text-sm font-semibold flex items-center justify-center gap-1.5">
+                  Abrir agenda
+                  <AppIcon name="chevron-right" size="14" />
+                </a>
+                <button type="button" @click="marcar(item.tipo, true)" :disabled="salvando === item.tipo" class="sm:flex-1 h-11 rounded-xl border border-slate-300 hover:bg-slate-50 text-slate-700 text-sm font-semibold cursor-pointer disabled:opacity-60">
+                  {{ salvando === item.tipo ? 'Salvando...' : 'Já agendei' }}
+                </button>
+              </div>
+              <button v-else-if="item.podeDesfazer" type="button" @click="marcar(item.tipo, false)" class="text-[11px] text-slate-500 underline cursor-pointer">Ainda não agendei</button>
+            </template>
           </section>
 
           <button v-if="dados.tem_guia" type="button" @click="abrirGuia" class="w-full flex items-center gap-3 text-left rounded-2xl border border-slate-200 px-4 py-3 hover:bg-slate-50 cursor-pointer">
@@ -49,7 +104,7 @@
         </div>
 
         <div class="px-6 py-4 border-t border-slate-100">
-          <button type="button" @click="$emit('fechar')" class="w-full h-11 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold cursor-pointer">Lembrar depois</button>
+          <button type="button" @click="$emit('fechar')" class="w-full h-11 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold cursor-pointer">{{ dados.mostrar ? 'Lembrar depois' : 'Fechar' }}</button>
         </div>
       </div>
     </div>
@@ -57,7 +112,7 @@
 </template>
 
 <script setup>
-import { ref, computed } from 'vue';
+import { ref, computed, watch } from 'vue';
 import AppIcon from './AppIcon.vue';
 
 const props = defineProps({
@@ -72,20 +127,37 @@ const token = () => localStorage.getItem('vb_auth_token') || '';
 const dataBr = (iso) => (iso ? iso.slice(0, 10).split('-').reverse().join('/') : '');
 const dataHoraBr = (iso) => (iso ? `${dataBr(iso)} às ${iso.slice(11, 16)}` : '');
 
+const sindical = computed(() => props.dados?.homologacao?.sindical || null);
+const DIAS = ['domingo', 'segunda-feira', 'terça-feira', 'quarta-feira', 'quinta-feira', 'sexta-feira', 'sábado'];
+const diaSemana = (iso) => DIAS[new Date(`${iso.slice(0, 10)}T12:00:00`).getDay()];
+
 const itens = computed(() => {
   const d = props.dados;
-  const rh = d.homologacao.pelo_rh;
+  const s = sindical.value;
+  const homologacao = s
+    ? {
+        tipo: 'homologacao',
+        sindical: true,
+        icone: 'calendar',
+        titulo: 'Homologação no sindicato',
+        descricao: `Combine o dia e o horário com o sindicato${s.sindicato ? ' (' + s.sindicato + (s.local ? ' - ' + s.local : '') + ')' : ''} e informe aqui. O RH acompanha a homologação na data marcada.`,
+        feito: s.data_hora
+          ? `${s.status === 'realizado' ? 'Realizada' : 'Agendada'} para ${diaSemana(s.data_hora)}, ${dataHoraBr(s.data_hora)} · ${s.sindicato}${s.local ? ' (' + s.local + ')' : ''}.`
+          : '',
+        agendado: s.status !== 'aguardando'
+      }
+    : {
+        tipo: 'homologacao',
+        icone: 'calendar',
+        titulo: 'Homologação com o DP',
+        descricao: 'Escolha o dia e o horário para a homologação da sua rescisão com o Departamento Pessoal.',
+        feito: `Você informou que agendou${d.homologacao.agendado_em ? ' em ' + dataBr(d.homologacao.agendado_em) : ''}.`,
+        link: d.links.homologacao,
+        agendado: d.homologacao.agendado,
+        podeDesfazer: true
+      };
   return [
-    {
-      tipo: 'homologacao',
-      icone: 'calendar',
-      titulo: 'Homologação com o DP',
-      descricao: 'Escolha o dia e o horário para a homologação da sua rescisão com o Departamento Pessoal.',
-      feito: rh ? `Agendada pelo RH: ${dataHoraBr(rh.data_hora)} · ${rh.sindicato}${rh.local ? ' (' + rh.local + ')' : ''}.` : `Você informou que agendou${d.homologacao.agendado_em ? ' em ' + dataBr(d.homologacao.agendado_em) : ''}.`,
-      link: d.links.homologacao,
-      agendado: d.homologacao.agendado,
-      podeDesfazer: !rh
-    },
+    homologacao,
     {
       tipo: 'documentos',
       icone: 'document',
@@ -98,6 +170,58 @@ const itens = computed(() => {
     }
   ];
 });
+
+// ---------- Agendamento da homologação no sindicato ----------
+const editando = ref(false);
+const form = ref({});
+const pad = (n) => String(n).padStart(2, '0');
+function agoraLocal() {
+  const d = new Date();
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+function abrirForm() {
+  const s = sindical.value;
+  form.value = {
+    sindicato: s.sindicato || '',
+    data_hora: s.data_hora ? s.data_hora.replace(' ', 'T') : '',
+    local: s.local || '',
+    link: s.link || '',
+    telefone: s.telefone || '',
+    email: s.email || ''
+  };
+  erro.value = '';
+  editando.value = true;
+}
+// Ao abrir o aviso com o pedido ainda aguardando, o formulário já aparece aberto
+watch(() => [props.aberto, sindical.value?.status], ([aberto, status]) => {
+  if (aberto && status === 'aguardando' && !editando.value) abrirForm();
+  if (!aberto) editando.value = false;
+}, { immediate: true });
+
+async function agendarSindicato() {
+  const f = form.value;
+  if (!f.sindicato.trim()) return (erro.value = 'Informe o sindicato.');
+  if (!f.data_hora) return (erro.value = 'Informe a data e o horário.');
+  if (new Date(f.data_hora).getTime() <= Date.now()) return (erro.value = 'A data e o horário precisam ser futuros.');
+  if (!f.telefone.replace(/\D/g, '') && !f.email.trim()) return (erro.value = 'Informe seu WhatsApp ou e-mail para receber a confirmação.');
+  salvando.value = 'sindical';
+  erro.value = '';
+  try {
+    const res = await fetch('/api/desligamento/homologacao', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token()}` },
+      body: JSON.stringify(f)
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.erro);
+    editando.value = false;
+    emit('atualizado', data.desligamento);
+  } catch (e) {
+    erro.value = e.message || 'Não foi possível salvar. Tente novamente.';
+  } finally {
+    salvando.value = '';
+  }
+}
 
 async function marcar(tipo, agendado) {
   salvando.value = tipo;
@@ -133,3 +257,8 @@ async function abrirGuia() {
   }
 }
 </script>
+
+<style scoped>
+.campo { width: 100%; height: 2.75rem; padding: 0 0.75rem; border-radius: 0.75rem; border: 1px solid #cbd5e1; background: #fff; font-size: 0.875rem; outline: none; }
+.campo:focus { border-color: #9c2337; }
+</style>

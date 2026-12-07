@@ -5,9 +5,9 @@
       <div class="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h3 class="text-sm font-semibold uppercase tracking-wider text-slate-800">Homologação sindical</h3>
-          <p class="text-xs text-slate-500 mt-0.5">Agende a homologação de quem foi demitido: o funcionário recebe o convite, o lembrete e os avisos de mudança por WhatsApp e e-mail.</p>
+          <p class="text-xs text-slate-500 mt-0.5 max-w-2xl">Indique quem precisa homologar no sindicato. O funcionário recebe o pedido por WhatsApp e e-mail e informa o dia e o horário no Portal do Colaborador; o agendamento aparece aqui, com o local ou o link para acessar na data. Ele recebe a confirmação e o lembrete antes da data, e você recebe um e-mail quando ele agendar.</p>
         </div>
-        <button v-if="pode(colaborador, 'rh_cadernos', 'publicar')" type="button" @click="abrirNovo" class="h-11 px-6 rounded-full bg-[#9c2337] hover:bg-[#831b2d] text-white text-sm font-semibold cursor-pointer shadow-sm">+ Agendar homologação</button>
+        <button v-if="pode(colaborador, 'rh_cadernos', 'publicar')" type="button" @click="abrirNovo" class="h-11 px-6 rounded-full bg-[#9c2337] hover:bg-[#831b2d] text-white text-sm font-semibold cursor-pointer shadow-sm">+ Pedir homologação</button>
       </div>
 
       <div class="flex flex-wrap items-center gap-2">
@@ -26,23 +26,27 @@
     <div v-else-if="!visiveis.length" class="bg-white rounded-2xl border border-dashed border-slate-300 py-14 text-center space-y-2">
       <AppIcon name="calendar" size="28" class="mx-auto text-slate-300" />
       <p class="text-sm text-slate-500">{{ busca ? 'Nenhum agendamento encontrado para essa busca.' : 'Nenhum agendamento nesta aba.' }}</p>
-      <button v-if="!busca && aba === 'ativos' && pode(colaborador, 'rh_cadernos', 'publicar')" type="button" @click="abrirNovo" class="text-sm font-semibold text-[#9c2337] hover:underline cursor-pointer">Agendar a primeira homologação</button>
+      <button v-if="!busca && aba === 'aguardando' && pode(colaborador, 'rh_cadernos', 'publicar')" type="button" @click="abrirNovo" class="text-sm font-semibold text-[#9c2337] hover:underline cursor-pointer">Pedir a primeira homologação</button>
     </div>
     <ul v-else class="grid grid-cols-1 gap-3 md:grid-cols-2">
       <li v-for="h in visiveis" :key="h.id" class="bg-white rounded-2xl border border-slate-200 p-5 flex flex-col gap-3">
         <div class="flex items-start gap-3">
-          <span class="w-11 h-11 rounded-xl bg-slate-100 text-slate-700 flex flex-col items-center justify-center shrink-0 leading-none">
+          <span v-if="h.data_hora" class="w-11 h-11 rounded-xl bg-slate-100 text-slate-700 flex flex-col items-center justify-center shrink-0 leading-none">
             <span class="text-[10px] font-bold uppercase text-[#9c2337]">{{ mesCurto(h.data_hora) }}</span>
             <span class="text-base font-bold">{{ h.data_hora.slice(8, 10) }}</span>
           </span>
+          <span v-else class="w-11 h-11 rounded-xl bg-amber-50 text-amber-700 flex items-center justify-center shrink-0"><AppIcon name="calendar" size="18" /></span>
           <div class="min-w-0 flex-1">
             <div class="flex flex-wrap items-center gap-1.5 mb-1">
               <span class="selo" :class="situacoes[h.status].classe">{{ situacoes[h.status].rotulo }}</span>
+              <span v-if="quandoRelativo(h)" class="selo bg-[#9c2337] text-white border-[#9c2337]">{{ quandoRelativo(h) }}</span>
               <span class="selo bg-slate-100 text-slate-600 border-slate-200">{{ h.empresa }}</span>
             </div>
             <h4 class="text-sm font-semibold text-slate-900 leading-snug">{{ h.colaborador_nome }} <span class="text-slate-400 font-normal">· {{ h.matricula }}</span></h4>
-            <p class="text-xs text-slate-600 mt-1">{{ dataBr(h.data_hora) }} às {{ horaBr(h.data_hora) }} · {{ h.sindicato }}</p>
+            <p v-if="h.data_hora" class="text-xs text-slate-600 mt-1">{{ dataBr(h.data_hora) }} às {{ horaBr(h.data_hora) }} · {{ h.sindicato }}</p>
+            <p v-else class="text-xs text-slate-600 mt-1">Aguardando o colaborador agendar<template v-if="h.sindicato"> · {{ h.sindicato }}</template></p>
             <p v-if="h.local" class="text-xs text-slate-500">{{ h.local }}</p>
+            <p v-if="h.data_hora && h.agendado_por" class="text-[11px] text-slate-400">{{ h.agendado_por === 'colaborador' ? 'Agendado pelo colaborador no portal' : 'Agendado pelo RH' }}<template v-if="h.agendado_em"> em {{ dataBr(h.agendado_em) }}</template></p>
           </div>
         </div>
         <div class="text-[11px] text-slate-500 space-y-0.5">
@@ -51,14 +55,19 @@
             <template v-if="ultimoEnvio(h)">Último aviso: <strong class="text-slate-700">{{ rotuloEnvio[ultimoEnvio(h).tipo] }}</strong> em {{ dataBr(ultimoEnvio(h).em) }} às {{ horaBr(ultimoEnvio(h).em) }} (WhatsApp {{ statusCanal(ultimoEnvio(h).whatsapp.status) }} · e-mail {{ statusCanal(ultimoEnvio(h).email.status) }})</template>
             <template v-else>Nenhum aviso enviado ainda.</template>
           </p>
-          <p v-if="ativo(h)">{{ h.lembrete_enviado_em ? 'Lembrete já enviado em ' + dataBr(h.lembrete_enviado_em) : 'Lembrete automático ' + h.lembrete_dias + (h.lembrete_dias === 1 ? ' dia' : ' dias') + ' antes' }}</p>
+          <p v-if="h.status === 'aguardando'">{{ h.cobranca_enviada_em ? 'Lembrete para agendar enviado em ' + dataBr(h.cobranca_enviada_em) : 'Se não agendar em 2 dias, ele recebe um lembrete para agendar' }}</p>
+          <p v-else-if="ativo(h)">{{ h.lembrete_enviado_em ? 'Lembrete já enviado em ' + dataBr(h.lembrete_enviado_em) : 'Lembrete automático ' + h.lembrete_dias + (h.lembrete_dias === 1 ? ' dia' : ' dias') + ' antes' }}</p>
           <p v-if="h.status === 'cancelado' && h.motivo_alteracao">Motivo do cancelamento: {{ h.motivo_alteracao }}</p>
         </div>
+        <a v-if="h.link && h.data_hora && ativo(h)" :href="h.link" target="_blank" rel="noopener" class="h-10 rounded-xl bg-[#9c2337] hover:bg-[#831b2d] text-white text-sm font-semibold flex items-center justify-center gap-1.5">
+          Acessar homologação on-line
+          <AppIcon name="chevron-right" size="14" />
+        </a>
         <div class="flex flex-wrap gap-1 pt-2 border-t border-slate-100 -mx-1">
           <template v-if="ativo(h) && pode(colaborador, 'rh_cadernos', 'editar')">
-            <button type="button" @click="reenviar(h)" :disabled="ocupado === h.id" class="acao">Reenviar mensagem</button>
-            <button type="button" @click="abrirRemarcar(h)" class="acao">Remarcar</button>
-            <button type="button" @click="acaoSimples(h, 'realizar')" class="acao">Marcar como realizada</button>
+            <button type="button" @click="reenviar(h)" :disabled="ocupado === h.id" class="acao">{{ h.status === 'aguardando' ? 'Reenviar pedido' : 'Reenviar mensagem' }}</button>
+            <button type="button" @click="abrirRemarcar(h)" class="acao">{{ h.status === 'aguardando' ? 'Agendar pelo colaborador' : 'Remarcar' }}</button>
+            <button v-if="h.status !== 'aguardando'" type="button" @click="acaoSimples(h, 'realizar')" class="acao">Marcar como realizada</button>
             <button type="button" @click="abrirCancelar(h)" class="acao hover:!bg-rose-50 hover:!text-rose-700">Cancelar</button>
           </template>
           <button type="button" @click="detalhes = h" class="acao">Detalhes</button>
@@ -71,9 +80,12 @@
     <ModalCadastro :aberto="!!detalhes" :titulo="'Homologação de ' + (detalhes?.colaborador_nome || '')" tamanho="md" rotulo-salvar="Fechar" @fechar="detalhes = null" @salvar="detalhes = null">
       <div v-if="detalhes" class="space-y-4 text-sm text-slate-700">
         <div class="grid sm:grid-cols-2 gap-3 text-xs">
-          <p><span class="block text-slate-400">Quando</span><strong>{{ dataBr(detalhes.data_hora) }} às {{ horaBr(detalhes.data_hora) }}</strong></p>
-          <p><span class="block text-slate-400">Sindicato</span><strong>{{ detalhes.sindicato }}</strong></p>
+          <p><span class="block text-slate-400">Quando</span><strong>{{ detalhes.data_hora ? dataBr(detalhes.data_hora) + ' às ' + horaBr(detalhes.data_hora) : 'Aguardando o colaborador agendar' }}</strong></p>
+          <p><span class="block text-slate-400">Sindicato</span><strong>{{ detalhes.sindicato || '—' }}</strong></p>
           <p><span class="block text-slate-400">Local</span><strong>{{ detalhes.local || '—' }}</strong></p>
+          <p><span class="block text-slate-400">Link on-line</span><a v-if="detalhes.link" :href="detalhes.link" target="_blank" rel="noopener" class="font-semibold text-[#9c2337] hover:underline break-all">{{ detalhes.link }}</a><strong v-else>—</strong></p>
+          <p><span class="block text-slate-400">Agendado por</span><strong>{{ detalhes.agendado_por === 'colaborador' ? 'Colaborador (portal)' : detalhes.agendado_por === 'rh' ? 'RH' : '—' }}</strong></p>
+          <p><span class="block text-slate-400">Contatos</span><strong>{{ detalhes.telefone || 'Sem WhatsApp' }} · {{ detalhes.email || 'Sem e-mail' }}</strong></p>
           <p><span class="block text-slate-400">Data da demissão</span><strong>{{ detalhes.data_demissao ? dataBr(detalhes.data_demissao) : '—' }}</strong></p>
         </div>
         <div v-if="detalhes.documentos.length" class="text-xs">
@@ -102,7 +114,7 @@
     </ModalCadastro>
 
     <!-- Remarcar -->
-    <ModalCadastro :aberto="!!paraRemarcar" titulo="Remarcar homologação" :descricao="paraRemarcar ? paraRemarcar.colaborador_nome + ' será avisado por WhatsApp e e-mail.' : ''" rotulo-salvar="Remarcar e avisar" :enviando="salvandoAcao" :erro="erroAcao" :pode-salvar="!!novaData.data_hora" :sujo="false" @fechar="paraRemarcar = null" @salvar="remarcar">
+    <ModalCadastro :aberto="!!paraRemarcar" :titulo="paraRemarcar?.status === 'aguardando' ? 'Agendar pelo colaborador' : 'Remarcar homologação'" :descricao="paraRemarcar ? (paraRemarcar.status === 'aguardando' ? 'Use quando o colaborador não conseguir agendar pelo portal. ' : '') + paraRemarcar.colaborador_nome + ' será avisado por WhatsApp e e-mail.' : ''" :rotulo-salvar="paraRemarcar?.status === 'aguardando' ? 'Agendar e avisar' : 'Remarcar e avisar'" :enviando="salvandoAcao" :erro="erroAcao" :pode-salvar="!!novaData.data_hora" :sujo="false" @fechar="paraRemarcar = null" @salvar="remarcar">
       <label class="block text-xs font-medium text-slate-700 space-y-1.5">
         <span>Nova data e hora</span>
         <input v-model="novaData.data_hora" type="datetime-local" :min="agoraLocal()" class="campo h-11" />
@@ -116,6 +128,10 @@
         <input v-model="novaData.local" type="text" maxlength="200" class="campo h-11" />
       </label>
       <label class="block text-xs font-medium text-slate-700 space-y-1.5">
+        <span>Link da reunião <span class="text-slate-400 font-normal">(se for on-line)</span></span>
+        <input v-model="novaData.link" type="text" inputmode="url" maxlength="500" placeholder="https://..." class="campo h-11" />
+      </label>
+      <label v-if="paraRemarcar?.status !== 'aguardando'" class="block text-xs font-medium text-slate-700 space-y-1.5">
         <span>Motivo <span class="text-slate-400 font-normal">(vai na mensagem, opcional)</span></span>
         <input v-model="novaData.motivo" type="text" maxlength="200" placeholder="Ex.: o sindicato pediu outro horário" class="campo h-11" />
       </label>
@@ -123,7 +139,7 @@
 
     <!-- Cancelar -->
     <ModalCadastro :aberto="!!paraCancelar" titulo="Cancelar homologação" tamanho="sm" rotulo-salvar="Cancelar e avisar" :enviando="salvandoAcao" :erro="erroAcao" @fechar="paraCancelar = null" @salvar="cancelar">
-      <p class="text-sm text-slate-600">O agendamento de <strong class="text-slate-900">{{ paraCancelar?.colaborador_nome }}</strong> será cancelado e ele receberá o aviso por WhatsApp e e-mail.</p>
+      <p class="text-sm text-slate-600">{{ paraCancelar?.status === 'aguardando' ? 'O pedido de' : 'O agendamento de' }} <strong class="text-slate-900">{{ paraCancelar?.colaborador_nome }}</strong> será cancelado e ele receberá o aviso por WhatsApp e e-mail.</p>
       <label class="block text-xs font-medium text-slate-700 space-y-1.5">
         <span>Motivo <span class="text-slate-400 font-normal">(vai na mensagem, opcional)</span></span>
         <input v-model="motivoCancelar" type="text" maxlength="200" class="campo h-11" />
@@ -138,15 +154,15 @@
     <!-- Wizard de novo agendamento -->
     <WizardCadastro
       :aberto="wizardAberto"
-      titulo="Agendar homologação"
-      descricao="Colaborador, sindicato e data, e o que levar. O aviso sai por WhatsApp e e-mail."
+      titulo="Pedir homologação no sindicato"
+      descricao="Quem precisa homologar, o sindicato e o que levar. O colaborador escolhe o dia e o horário pelo portal."
       :passos="passos"
       v-model:passo="passo"
       :validar="validar"
       :sujo="sujo"
       :enviando="enviando"
       :erro="erroWizard"
-      :rotulo-concluir="form.enviar_convite ? 'Agendar e avisar' : 'Agendar'"
+      :rotulo-concluir="form.enviar_convite ? 'Pedir e avisar' : 'Pedir'"
       @fechar="fecharWizard"
       @concluir="salvar"
     >
@@ -174,7 +190,7 @@
 
       <template #passo-quando>
         <label class="block text-xs font-medium text-slate-700 space-y-1.5">
-          <span>Sindicato</span>
+          <span>Sindicato <span class="text-slate-400 font-normal">(sugestão, o colaborador pode trocar)</span></span>
           <input v-model="form.sindicato" list="lista-sindicatos" type="text" maxlength="120" placeholder="Ex.: Sindicato dos Trabalhadores da Construção Civil" class="campo h-11" @change="completarLocal" />
           <datalist id="lista-sindicatos"><option v-for="s in sindicatos" :key="s.sindicato" :value="s.sindicato" /></datalist>
         </label>
@@ -182,18 +198,12 @@
           <span>Local / endereço <span class="text-slate-400 font-normal">(opcional)</span></span>
           <input v-model="form.local" type="text" maxlength="200" placeholder="Rua, número, bairro, cidade" class="campo h-11" />
         </label>
-        <div class="grid sm:grid-cols-2 gap-3">
-          <label class="block text-xs font-medium text-slate-700 space-y-1.5">
-            <span>Data e hora</span>
-            <input v-model="form.data_hora" type="datetime-local" :min="agoraLocal()" class="campo h-11" />
-          </label>
-          <label class="block text-xs font-medium text-slate-700 space-y-1.5">
-            <span>Lembrete automático</span>
-            <select v-model.number="form.lembrete_dias" class="campo h-11">
-              <option v-for="d in diasLembrete" :key="d" :value="d">{{ d }} {{ d === 1 ? 'dia' : 'dias' }} antes</option>
-            </select>
-          </label>
-        </div>
+        <label class="block text-xs font-medium text-slate-700 space-y-1.5">
+          <span>Lembrete automático para o colaborador</span>
+          <select v-model.number="form.lembrete_dias" class="campo h-11">
+            <option v-for="d in diasLembrete" :key="d" :value="d">{{ d }} {{ d === 1 ? 'dia' : 'dias' }} antes da data que ele agendar</option>
+          </select>
+        </label>
       </template>
 
       <template #passo-aviso>
@@ -216,14 +226,14 @@
         <label class="flex items-center gap-3 p-4 rounded-xl border-2 text-sm font-medium text-slate-800 cursor-pointer" :class="form.enviar_convite ? 'border-[#9c2337] bg-[#fdf2f4]' : 'border-slate-200'">
           <input type="checkbox" v-model="form.enviar_convite" class="accent-[#9c2337] w-4 h-4" />
           <span>Avisar o funcionário agora por WhatsApp e e-mail
-            <span class="block text-xs font-normal text-slate-500">Sem marcar, o agendamento fica como "Agendado" e você pode usar "Reenviar mensagem" depois.</span>
+            <span class="block text-xs font-normal text-slate-500">O pedido também aparece para ele no Portal do Colaborador. Sem marcar, você pode usar "Reenviar pedido" depois.</span>
           </span>
         </label>
       </template>
 
       <template #previa>
         <div class="rounded-2xl bg-[#e7f5dc] border border-emerald-200 p-3 text-xs text-slate-800 whitespace-pre-line leading-relaxed">{{ previaMensagem }}</div>
-        <p class="text-[11px] text-slate-400">Assim a mensagem chega no WhatsApp e no e-mail. Depois do convite, o sistema ainda manda um lembrete antes da data e avisa se você remarcar ou cancelar.</p>
+        <p class="text-[11px] text-slate-400">Assim o pedido chega no WhatsApp e no e-mail. Quando ele agendar pelo portal, recebe a confirmação e um lembrete antes da data, e você recebe um e-mail.</p>
       </template>
     </WizardCadastro>
   </div>
@@ -243,22 +253,33 @@ import { doContexto } from '../utils/empresaContexto.js';
 defineProps({ colaborador: { type: Object, default: null } });
 
 const abas = [
-  { id: 'ativos', rotulo: 'Em andamento' },
+  { id: 'aguardando', rotulo: 'Aguardando o colaborador' },
+  { id: 'ativos', rotulo: 'Agendadas' },
   { id: 'realizados', rotulo: 'Realizadas' },
   { id: 'cancelados', rotulo: 'Canceladas' }
 ];
-const abaDoStatus = { agendado: 'ativos', enviado: 'ativos', realizado: 'realizados', cancelado: 'cancelados' };
+const abaDoStatus = { aguardando: 'aguardando', agendado: 'ativos', enviado: 'ativos', realizado: 'realizados', cancelado: 'cancelados' };
 const situacoes = {
+  aguardando: { rotulo: 'Aguardando agendamento', classe: 'bg-amber-50 text-amber-800 border-amber-200' },
   agendado: { rotulo: 'Agendado', classe: 'bg-sky-50 text-sky-700 border-sky-200' },
-  enviado: { rotulo: 'Aviso enviado', classe: 'bg-amber-50 text-amber-800 border-amber-200' },
+  enviado: { rotulo: 'Agendado', classe: 'bg-sky-50 text-sky-700 border-sky-200' },
   realizado: { rotulo: 'Realizado', classe: 'bg-emerald-50 text-emerald-700 border-emerald-200' },
   cancelado: { rotulo: 'Cancelado', classe: 'bg-slate-100 text-slate-500 border-slate-200' }
 };
-const rotuloEnvio = { convite: 'Convite', lembrete: 'Lembrete', remarcacao: 'Aviso de remarcação', cancelamento: 'Aviso de cancelamento', reenvio: 'Reenvio' };
+const rotuloEnvio = { solicitacao: 'Pedido para agendar', cobranca: 'Lembrete para agendar', confirmacao: 'Confirmação do agendamento', convite: 'Convite', lembrete: 'Lembrete', remarcacao: 'Aviso de remarcação', cancelamento: 'Aviso de cancelamento', reenvio: 'Reenvio' };
 const statusCanal = (s) => ({ ENFILEIRADO: 'na fila', ENTREGUE: 'entregue', FALHOU: 'falhou', SEM_DESTINO: 'sem contato' }[s] || s);
 const MESES = ['JAN', 'FEV', 'MAR', 'ABR', 'MAI', 'JUN', 'JUL', 'AGO', 'SET', 'OUT', 'NOV', 'DEZ'];
 const mesCurto = (d) => MESES[Number(d.slice(5, 7)) - 1];
-const ativo = (h) => h.status === 'agendado' || h.status === 'enviado';
+const ativo = (h) => ['aguardando', 'agendado', 'enviado'].includes(h.status);
+const diaIso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+function quandoRelativo(h) {
+  if (!h.data_hora || !['agendado', 'enviado'].includes(h.status)) return '';
+  const hoje = new Date();
+  const amanha = new Date(hoje.getTime() + 86400000);
+  if (h.data_hora.slice(0, 10) === diaIso(hoje)) return 'Hoje';
+  if (h.data_hora.slice(0, 10) === diaIso(amanha)) return 'Amanhã';
+  return '';
+}
 const ultimoEnvio = (h) => h.envios[h.envios.length - 1] || null;
 
 const lista = ref([]);
@@ -277,7 +298,7 @@ const ocupado = ref('');
 const colabsContexto = computed(() => colaboradores.value.filter((c) => doContexto(c.empresa)));
 const listaCtx = computed(() => lista.value.filter((h) => doContexto(h.empresa)));
 const contagem = computed(() => {
-  const n = { ativos: 0, realizados: 0, cancelados: 0 };
+  const n = { aguardando: 0, ativos: 0, realizados: 0, cancelados: 0 };
   listaCtx.value.forEach((h) => { n[abaDoStatus[h.status]]++; });
   return n;
 });
@@ -320,10 +341,10 @@ async function chamar(rota, corpo) {
 // ---------- Novo agendamento (wizard) ----------
 const passos = [
   { id: 'colaborador', titulo: 'Colaborador', descricao: 'Quem foi demitido e para onde vão os avisos.' },
-  { id: 'quando', titulo: 'Sindicato e data', descricao: 'Onde e quando será a homologação.' },
+  { id: 'quando', titulo: 'Sindicato', descricao: 'Sugestão de sindicato e local para o colaborador.' },
   { id: 'aviso', titulo: 'Documentos e aviso', descricao: 'O que levar e como avisar o funcionário.' }
 ];
-const vazio = () => ({ matricula: '', data_demissao: '', telefone: '', email: '', sindicato: '', local: '', data_hora: '', lembrete_dias: 2, documentos: [], observacoes: '', enviar_convite: true });
+const vazio = () => ({ matricula: '', data_demissao: '', telefone: '', email: '', sindicato: '', local: '', lembrete_dias: 2, documentos: [], observacoes: '', enviar_convite: true });
 const form = ref(vazio());
 const original = ref('');
 const wizardAberto = ref(false);
@@ -370,11 +391,6 @@ function validar(id) {
     if (!f.telefone.replace(/\D/g, '') && !f.email.trim()) return 'Informe o WhatsApp ou o e-mail para avisar o funcionário.';
     if (f.email.trim() && !/^\S+@\S+\.\S+$/.test(f.email.trim())) return 'O e-mail informado não parece válido.';
   }
-  if (id === 'quando') {
-    if (!f.sindicato.trim()) return 'Informe o sindicato.';
-    if (!f.data_hora) return 'Informe a data e a hora.';
-    if (new Date(f.data_hora).getTime() <= Date.now()) return 'A data e hora precisam ser futuras.';
-  }
   return '';
 }
 
@@ -386,9 +402,9 @@ async function salvar() {
     wizardAberto.value = false;
     const h = data.homologacao;
     aviso(form.value.enviar_convite
-      ? `Homologação de ${h.colaborador_nome} agendada. Convite registrado para WhatsApp e e-mail.`
-      : `Homologação de ${h.colaborador_nome} agendada (aviso ainda não enviado).`);
-    aba.value = 'ativos';
+      ? `Pedido enviado para ${h.colaborador_nome} por WhatsApp e e-mail. Ele vai informar o dia e o horário pelo portal.`
+      : `Pedido para ${h.colaborador_nome} registrado (aviso ainda não enviado). Ele já vê o pedido no portal.`);
+    aba.value = 'aguardando';
     await carregar();
   } catch (e) {
     erroWizard.value = e.message;
@@ -401,11 +417,11 @@ const previaMensagem = computed(() => {
   const f = form.value;
   const c = colaboradores.value.find((x) => x.matricula === f.matricula);
   const nome = c ? c.nome.split(' ')[0] : 'Nome';
-  const quando = f.data_hora ? `${dataBr(f.data_hora)} às ${horaBr(f.data_hora.replace('T', ' '))}` : '--/--/---- às --:--';
-  let t = `Olá, ${nome}! Sua homologação sindical foi agendada. Ela é necessária para concluir o seu desligamento da Vila Boa Construções.\n\n📅 Quando: ${quando}\n📍 Onde: ${f.sindicato || 'Sindicato'}${f.local ? ' (' + f.local + ')' : ''}`;
+  const sind = f.sindicato.trim() ? ` (${f.sindicato.trim()}${f.local.trim() ? ' - ' + f.local.trim() : ''})` : '';
+  let t = `Olá, ${nome}! Para concluir o seu desligamento da Vila Boa Construções, você precisa fazer a homologação no sindicato.\n\nCombine o dia e o horário com o sindicato${sind} e registre o agendamento no Portal do Colaborador, no aviso "Agende sua homologação".`;
   if (f.documentos.length) t += `\n\n📄 Leve os documentos:\n${f.documentos.map((d) => '• ' + d).join('\n')}`;
   if (f.observacoes.trim()) t += `\n\nℹ️ Observações: ${f.observacoes.trim()}`;
-  return t;
+  return t + '\n\nEm caso de dúvida ou se não puder comparecer, fale com o RH da Vila Boa Construções.';
 });
 
 // ---------- Ações da lista ----------
@@ -414,14 +430,14 @@ const erroAcao = ref('');
 const paraRemarcar = ref(null);
 const paraCancelar = ref(null);
 const paraRemover = ref(null);
-const novaData = ref({ data_hora: '', sindicato: '', local: '', motivo: '' });
+const novaData = ref({ data_hora: '', sindicato: '', local: '', link: '', motivo: '' });
 const motivoCancelar = ref('');
 
 async function reenviar(h) {
   ocupado.value = h.id;
   try {
     await chamar('/api/rh/homologacoes/acao', { id: h.id, acao: 'reenviar' });
-    aviso(`Mensagem reenviada para ${h.colaborador_nome} (WhatsApp e e-mail).`);
+    aviso(`${h.status === 'aguardando' ? 'Pedido reenviado' : 'Mensagem reenviada'} para ${h.colaborador_nome} (WhatsApp e e-mail).`);
     await carregar();
   } catch (e) { aviso(e.message, true); } finally { ocupado.value = ''; }
 }
@@ -434,7 +450,7 @@ async function acaoSimples(h, acao) {
 }
 function abrirRemarcar(h) {
   erroAcao.value = '';
-  novaData.value = { data_hora: '', sindicato: h.sindicato, local: h.local, motivo: '' };
+  novaData.value = { data_hora: '', sindicato: h.sindicato, local: h.local, link: h.link || '', motivo: '' };
   paraRemarcar.value = h;
 }
 async function remarcar() {
@@ -442,7 +458,7 @@ async function remarcar() {
   erroAcao.value = '';
   try {
     await chamar('/api/rh/homologacoes/acao', { id: paraRemarcar.value.id, acao: 'remarcar', ...novaData.value });
-    aviso(`Homologação de ${paraRemarcar.value.colaborador_nome} remarcada. Aviso registrado para WhatsApp e e-mail.`);
+    aviso(`Homologação de ${paraRemarcar.value.colaborador_nome} ${paraRemarcar.value.status === 'aguardando' ? 'agendada' : 'remarcada'}. Aviso registrado para WhatsApp e e-mail.`);
     paraRemarcar.value = null;
     await carregar();
   } catch (e) { erroAcao.value = e.message; } finally { salvandoAcao.value = false; }

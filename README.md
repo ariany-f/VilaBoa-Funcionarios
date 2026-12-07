@@ -88,6 +88,10 @@ Em **Painel do RH > Colaboradores** o RH cadastra, edita, inativa e reativa os c
 
 Em **Painel do RH > Desligamentos**, o bloco "Links e guia" vale para a empresa escolhida no painel: os links do Bookings (homologação com o DP e retirada de documentos) e o PDF do Guia de Desligamento. Link em branco usa o padrão (`VB_LINK_HOMOLOGACAO` / `VB_LINK_DOCUMENTOS` ou o que está em `DesligamentoService`). Os links ficam em `backend/data/desligamento_config.json` e os guias enviados em `backend/data/guias_desligamento/`; sem guia enviado, vale o de `backend/guias`. O PHP precisa aceitar o tamanho do PDF (`upload_max_filesize` e `post_max_size`; os `.bat` já sobem o servidor local com 20 MB).
 
+## 🤝 Homologação no sindicato
+
+Em **Painel do RH > Desligamentos > Homologação sindical**, o RH pede a homologação de quem precisa homologar no sindicato (sindicato e local são só sugestão). O colaborador recebe o pedido por WhatsApp e e-mail e, no Portal do Colaborador, o aviso "Agende sua homologação" mostra o formulário para informar o dia, o horário, o endereço ou o link da reunião on-line. O agendamento aparece no painel na aba **Agendadas**, com o selo "Hoje"/"Amanhã" e o botão para acessar a reunião on-line. O colaborador recebe a confirmação e o lembrete antes da data; quem fez o pedido no RH recebe um e-mail quando ele agenda ou muda a data. Se ele não agendar em 2 dias, o `cron/lembretes_homologacao.php` manda um lembrete para agendar. Se ele não conseguir, o RH usa **Agendar pelo colaborador**. Para pôr o endereço do portal nas mensagens, defina `VB_PORTAL_URL`.
+
 ## 🚀 Como Executar o Projeto
 
 ### Opção 1: Execução com 1 Clique (Recomendada)
