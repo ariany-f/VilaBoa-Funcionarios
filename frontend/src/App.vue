@@ -899,6 +899,9 @@
           <!-- MÓDULO 2: GESTÃO & CONSULTA DE FÉRIAS -->
           <FeriasView v-else-if="abaAtiva === 'ferias'" :ferias="ferias" />
 
+          <!-- Homologação no sindicato: o colaborador agenda -->
+          <HomologacaoView v-else-if="abaAtiva === 'homologacao'" :colaborador="usuarioLogado" @atualizado="desligamento = $event" />
+
           <!-- MÓDULO 4: FICHA DE EPI (NR-06 COM ASSINATURA ELETRÔNICA) -->
           <EpiFichaView
             v-else-if="abaAtiva === 'epis'"
@@ -1162,7 +1165,7 @@
       </div>
     </div>
 
-    <DesligamentoModal :aberto="desligamentoModalAberto" :dados="desligamento" @atualizado="desligamentoAtualizado" @fechar="desligamentoModalAberto = false" />
+    <DesligamentoModal :aberto="desligamentoModalAberto" :dados="desligamento" @atualizado="desligamentoAtualizado" @fechar="desligamentoModalAberto = false" @ir-homologacao="desligamentoModalAberto = false; navegarParaAba('homologacao')" />
     <PendenciasModal :aberto="pendenciasModalAberto" :itens="notificacoes" @abrir="abrirPendencia" @fechar="pendenciasModalAberto = false" />
 
     <!-- Modal de Detalhes do Holerite -->
@@ -1267,6 +1270,7 @@ import AcademiaView from './components/AcademiaView.vue';
 import NotificacoesBotao from './components/NotificacoesBotao.vue';
 import PendenciasModal from './components/PendenciasModal.vue';
 import DesligamentoModal from './components/DesligamentoModal.vue';
+import HomologacaoView from './components/HomologacaoView.vue';
 import { temMenu, pode } from './utils/permissoes.js';
 import { lerDestinoDaUrl } from './utils/avisosWhatsapp.js';
 import { resumirProgresso } from './utils/progressoCadernos.js';
@@ -1321,7 +1325,7 @@ function mascararCpf(cpf) {
 
 // ==================== SISTEMA DE ROTAS & PERSISTÊNCIA ====================
 // Módulos liberados; os demais seguem desativados.
-const ROTAS_VALIDAS = ['comunicados', 'holerites', 'ponto', 'escala', 'epis', 'cadernos', 'academia'];
+const ROTAS_VALIDAS = ['comunicados', 'holerites', 'ponto', 'escala', 'epis', 'cadernos', 'academia', 'homologacao'];
 
 function obterRotaValida() {
   if (typeof window === 'undefined') return 'holerites';
@@ -2087,7 +2091,7 @@ const notificacoes = computed(() => {
       icone: 'calendar',
       cor: 'bg-emerald-50 text-emerald-700',
       obrigatorio: false,
-      acao: () => { desligamentoModalAberto.value = true; }
+      acao: () => navegarParaAba('homologacao')
     });
   }
   const holeritesNovos = holerites.value.filter((h) => !h.aceite?.confirmado);

@@ -90,7 +90,9 @@ Em **Painel do RH > Desligamentos**, o bloco "Links e guia" vale para a empresa 
 
 ## 🤝 Homologação no sindicato
 
-Em **Painel do RH > Desligamentos > Homologação sindical**, o RH pede a homologação de quem precisa homologar no sindicato (sindicato e local são só sugestão). O colaborador recebe o pedido por WhatsApp e e-mail e, no Portal do Colaborador, o aviso "Agende sua homologação" mostra o formulário para informar o dia, o horário, o endereço ou o link da reunião on-line. O agendamento aparece no painel na aba **Agendadas**, com o selo "Hoje"/"Amanhã" e o botão para acessar a reunião on-line. O colaborador recebe a confirmação e o lembrete antes da data; quem fez o pedido no RH recebe um e-mail quando ele agenda ou muda a data. Se ele não agendar em 2 dias, o `cron/lembretes_homologacao.php` manda um lembrete para agendar. Se ele não conseguir, o RH usa **Agendar pelo colaborador**. Para pôr o endereço do portal nas mensagens, defina `VB_PORTAL_URL`.
+Quem agenda é o colaborador: no **Portal do Colaborador > Homologação** ele informa o sindicato, o dia, o horário e o endereço ou o link da reunião on-line, e pode alterar ou cancelar depois. O agendamento aparece em **Painel do RH > Desligamentos > Homologação sindical**, na aba **Agendadas**, com o selo "Hoje"/"Amanhã" e o botão para acessar a reunião on-line. O colaborador recebe a confirmação e o lembrete antes da data por WhatsApp e e-mail (`cron/lembretes_homologacao.php`). O RH recebe um e-mail quando ele agenda, altera ou cancela: vai para o endereço em `VB_EMAIL_RH` ou, se o RH tiver pedido, para quem pediu.
+
+Opcional: em **Pedir ao colaborador**, o RH avisa por WhatsApp e e-mail que ele precisa agendar (com lembrete se não agendar em 2 dias); o pedido também abre o aviso no portal. Se ele não conseguir, o RH usa **Agendar pelo colaborador**. Para pôr o endereço do portal nas mensagens, defina `VB_PORTAL_URL`.
 
 ## 🚀 Como Executar o Projeto
 

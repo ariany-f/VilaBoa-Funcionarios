@@ -199,7 +199,8 @@ const todosModulos = [
   { id: 'escala', rotulo: 'Escala de Folgas', descricao: 'Seus dias de folga e ciência', icone: 'calendar-check' },
   { id: 'epis', rotulo: 'Ficha de EPI', descricao: 'Entregas e assinatura de EPIs', icone: 'hard-hat' },
   { id: 'cadernos', rotulo: 'Políticas Internas', descricao: 'Regras, direitos, deveres e benefícios', icone: 'landmark' },
-  { id: 'academia', rotulo: 'Treinamentos', descricao: 'Treinamentos, vídeos e certificados', icone: 'graduation-cap' }
+  { id: 'academia', rotulo: 'Treinamentos', descricao: 'Treinamentos, vídeos e certificados', icone: 'graduation-cap' },
+  { id: 'homologacao', rotulo: 'Homologação', descricao: 'Agende a homologação no sindicato', icone: 'calendar-check' }
 ];
 
 // O Painel do RH agora fica separado, em /admin
