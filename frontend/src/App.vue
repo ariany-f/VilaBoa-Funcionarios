@@ -424,7 +424,7 @@
       <div class="flex-1 flex flex-col min-w-0 h-full overflow-hidden bg-[#f7f7f8]">
         
         <!-- Header Superior Fixo: Mobile Native SuperApp Bar + Desktop Titlebar -->
-        <header class="h-16 shrink-0 bg-[#141414] border-b border-[#262626] px-3.5 sm:px-6 flex items-center justify-between z-20 select-none shadow-xs safe-top">
+        <header class="h-16 shrink-0 bg-gradient-to-r from-white to-[#FBF0F2] border-b border-[#f1dde2] px-3.5 sm:px-6 flex items-center justify-between z-20 select-none shadow-xs safe-top">
           <!-- ========================================================= -->
           <!-- 1. VERSÃO MOBILE (md:hidden): ESTILO SUPERAPP (IFOOD / FINTECH) -->
           <!-- ========================================================= -->
@@ -435,7 +435,7 @@
               class="flex items-center space-x-2.5 text-left min-w-0 cursor-default"
             >
               <div class="relative shrink-0">
-                <div class="w-10 h-10 rounded-full bg-[#9c2337] text-white flex items-center justify-center font-semibold text-sm shadow-xs ring-2 ring-white/30">
+                <div class="w-10 h-10 rounded-full bg-[#9c2337] text-white flex items-center justify-center font-semibold text-sm shadow-xs ring-2 ring-white">
                   {{ usuarioLogado?.nome ? usuarioLogado.nome.charAt(0).toUpperCase() : 'VB' }}
                 </div>
                 <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 border-2 border-white absolute bottom-0 right-0 shadow-[0_0_6px_rgba(16,185,129,0.8)]"></span>
@@ -443,11 +443,11 @@
 
               <div class="overflow-hidden min-w-0">
                 <div class="flex items-center gap-1.5 leading-none">
-                  <span class="text-[10px] font-bold text-neutral-200 uppercase tracking-wider truncate">
+                  <span class="text-[10px] font-bold text-slate-500 uppercase tracking-wider truncate">
                     {{ usuarioLogado?.cargo || 'Colaborador' }}
                   </span>
                 </div>
-                <h2 class="text-sm font-semibold text-white truncate leading-tight mt-0.5">
+                <h2 class="text-sm font-semibold text-slate-900 truncate leading-tight mt-0.5">
                   Olá, {{ usuarioLogado?.nome ? usuarioLogado.nome.split(' ')[0] : 'Colaborador' }}
                 </h2>
               </div>
@@ -460,7 +460,7 @@
               <button 
                 type="button"
                 @click="ocultarValores = !ocultarValores"
-                class="w-9 h-9 rounded-full bg-white/10 active:bg-white/20 text-white flex items-center justify-center transition border border-white/20 cursor-pointer active:scale-95"
+                class="w-9 h-9 rounded-full bg-white active:bg-[#FBF0F2] text-slate-700 flex items-center justify-center transition border border-[#ead3d9] cursor-pointer active:scale-95"
                 :title="ocultarValores ? 'Exibir valores' : 'Ocultar valores por privacidade'"
                 :aria-label="ocultarValores ? 'Exibir valores' : 'Ocultar valores'"
               >
@@ -471,7 +471,7 @@
               <button 
                 type="button"
                 @click="drawerMobileAberto = true"
-                class="w-9 h-9 rounded-full bg-white/10 active:bg-white/20 text-white flex items-center justify-center transition border border-white/20 cursor-pointer active:scale-95"
+                class="w-9 h-9 rounded-full bg-white active:bg-[#FBF0F2] text-slate-700 flex items-center justify-center transition border border-[#ead3d9] cursor-pointer active:scale-95"
                 title="Abrir Menu de Navegação"
                 aria-label="Abrir Menu"
               >
@@ -488,7 +488,7 @@
           <div class="hidden md:flex items-center justify-between w-full min-w-0 gap-3">
             <!-- Busca geral do portal (estilo NewRocket) -->
             <div class="hidden lg:block relative flex-1 max-w-md">
-              <div class="flex items-center h-9 rounded-lg bg-white overflow-hidden">
+              <div class="flex items-center h-9 rounded-lg bg-white border border-[#ead3d9] overflow-hidden">
                 <AppIcon name="search" size="15" class="text-slate-400 ml-3 shrink-0" />
                 <input
                   v-model="buscaGlobal"
@@ -533,7 +533,7 @@
               <button 
                 type="button"
                 @click="ocultarValores = !ocultarValores"
-                class="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition border border-white/20 cursor-pointer active:scale-95"
+                class="w-9 h-9 rounded-full bg-white hover:bg-[#FBF0F2] text-slate-700 flex items-center justify-center transition border border-[#ead3d9] cursor-pointer active:scale-95"
                 :title="ocultarValores ? 'Exibir valores salariais' : 'Ocultar valores por privacidade'"
                 :aria-label="ocultarValores ? 'Exibir valores' : 'Ocultar valores'"
               >
@@ -543,22 +543,22 @@
 
 
               <!-- Perfil do Usuário Logado com Menu Flutuante -->
-              <div class="relative pl-2 border-l border-white/20">
+              <div class="relative pl-2 border-l border-[#ead3d9]">
                 <button 
                   type="button"
                   @click="menuUsuarioAberto = !menuUsuarioAberto"
-                  class="flex items-center gap-2 py-1 px-2 rounded-xl hover:bg-white/10 active:bg-white/20 transition cursor-pointer text-left select-none group"
+                  class="flex items-center gap-2 py-1 px-2 rounded-xl hover:bg-white/70 active:bg-white transition cursor-pointer text-left select-none group"
                   :title="menuUsuarioAberto ? 'Fechar menu de opções' : 'Abrir menu de opções'"
                   :aria-expanded="menuUsuarioAberto"
                 >
-                  <div class="w-8 h-8 rounded-full bg-[#9c2337] text-white flex items-center justify-center text-xs font-semibold shrink-0 ring-2 ring-white/30 group-hover:ring-slate-300 transition">
+                  <div class="w-8 h-8 rounded-full bg-[#9c2337] text-white flex items-center justify-center text-xs font-semibold shrink-0 ring-2 ring-white group-hover:ring-[#f3d6dd] transition">
                     {{ usuarioLogado?.nome ? usuarioLogado.nome.charAt(0).toUpperCase() : 'C' }}
                   </div>
                   <div class="text-left leading-tight hidden sm:block max-w-[130px] lg:max-w-[180px]">
-                    <span class="text-xs font-bold text-white block truncate group-hover:text-rose-200 transition">{{ usuarioLogado?.nome }}</span>
-                    <span class="text-[10px] text-neutral-200 block truncate">{{ usuarioLogado?.cargo }}</span>
+                    <span class="text-xs font-bold text-slate-900 block truncate group-hover:text-[#9c2337] transition">{{ usuarioLogado?.nome }}</span>
+                    <span class="text-[10px] text-slate-500 block truncate">{{ usuarioLogado?.cargo }}</span>
                   </div>
-                  <AppIcon name="chevron-down" size="14" class="text-neutral-200 group-hover:text-white transition hidden sm:block shrink-0" :class="menuUsuarioAberto ? 'rotate-180' : ''" />
+                  <AppIcon name="chevron-down" size="14" class="text-slate-400 group-hover:text-slate-700 transition hidden sm:block shrink-0" :class="menuUsuarioAberto ? 'rotate-180' : ''" />
                 </button>
 
                 <!-- Overlay para fechar ao clicar fora -->
@@ -781,33 +781,33 @@
               </div>
 
               <!-- HERO CARD - DEMONSTRATIVO SELECIONADO & ENVIO WHATSAPP -->
-              <div v-if="holeriteDestaque" class="w-full bg-gradient-to-br from-[#141414] to-[#000000] text-white rounded-2xl p-6 sm:p-7 shadow-sm relative overflow-hidden space-y-5 transition-all duration-200">
+              <div v-if="holeriteDestaque" class="w-full bg-gradient-to-br from-white to-[#FBF0F2] text-slate-900 border border-[#f1dde2] rounded-2xl p-6 sm:p-7 shadow-sm relative overflow-hidden space-y-5 transition-all duration-200">
                 <!-- Luz ambiente suave de fundo -->
-                <div class="absolute -right-20 -top-20 w-80 h-80 bg-[#9c2337]/30 rounded-full blur-3xl pointer-events-none"></div>
+                <div class="absolute -right-20 -top-20 w-80 h-80 bg-[#9c2337]/10 rounded-full blur-3xl pointer-events-none"></div>
 
                 <!-- Identificação do colaborador -->
-                <div class="hidden sm:flex flex-wrap items-center justify-between gap-x-4 gap-y-1 relative z-10 text-xs text-white/60">
-                  <span class="text-sm font-semibold text-white">{{ usuarioLogado?.nome }}</span>
+                <div class="hidden sm:flex flex-wrap items-center justify-between gap-x-4 gap-y-1 relative z-10 text-xs text-slate-500">
+                  <span class="text-sm font-semibold text-slate-900">{{ usuarioLogado?.nome }}</span>
                   <span class="flex flex-wrap items-center gap-x-3 gap-y-1">
                     <span>{{ usuarioLogado?.cargo }}</span>
-                    <span>Matrícula <strong class="text-white/90 font-medium">{{ usuarioLogado?.matricula }}</strong></span>
-                    <span>CPF <strong class="text-white/90 font-medium">{{ ocultarValores ? '***.***.***-**' : (usuarioLogado?.cpf ? maskCPF(usuarioLogado.cpf) : '---') }}</strong></span>
+                    <span>Matrícula <strong class="text-slate-800 font-medium">{{ usuarioLogado?.matricula }}</strong></span>
+                    <span>CPF <strong class="text-slate-800 font-medium">{{ ocultarValores ? '***.***.***-**' : (usuarioLogado?.cpf ? maskCPF(usuarioLogado.cpf) : '---') }}</strong></span>
                   </span>
                 </div>
 
                 <!-- Último holerite: título, situação e as duas ações principais -->
-                <div class="relative z-10 space-y-1.5 sm:border-t sm:border-white/10 sm:pt-4">
-                  <span class="text-xs text-white/60 font-medium">{{ holeriteDestaque.id === holerites[0]?.id ? 'Seu último holerite' : 'Holerite selecionado' }}</span>
+                <div class="relative z-10 space-y-1.5 sm:border-t sm:border-[#ead3d9] sm:pt-4">
+                  <span class="text-xs text-slate-500 font-medium">{{ holeriteDestaque.id === holerites[0]?.id ? 'Seu último holerite' : 'Holerite selecionado' }}</span>
                   <div class="flex items-center gap-2.5 flex-wrap">
-                    <h3 class="text-3xl font-semibold text-white tracking-tight leading-tight">
+                    <h3 class="text-3xl font-semibold text-slate-900 tracking-tight leading-tight">
                       {{ holeriteDestaque.mes_nome }} / {{ holeriteDestaque.ano }}
                     </h3>
                     <span
                       class="text-xs font-semibold px-3 py-1 rounded-full"
-                      :class="holeriteDestaque.aceite?.confirmado ? 'bg-emerald-500/15 text-emerald-300' : 'bg-amber-400/15 text-amber-300'"
+                      :class="holeriteDestaque.aceite?.confirmado ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-amber-50 text-amber-700 border border-amber-200'"
                     >{{ holeriteDestaque.aceite?.confirmado ? '✓ Recebido' : 'Não lido' }}</span>
                   </div>
-                  <p class="text-sm text-white/70">{{ holeriteDestaque.tipo_folha || 'Folha Mensal' }} · pago em {{ holeriteDestaque.data_pagamento }}</p>
+                  <p class="text-sm text-slate-600">{{ holeriteDestaque.tipo_folha || 'Folha Mensal' }} · pago em {{ holeriteDestaque.data_pagamento }}</p>
                 </div>
 
                 <div class="relative z-10 grid grid-cols-1 sm:grid-cols-2 gap-3">

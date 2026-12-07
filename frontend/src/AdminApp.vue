@@ -156,14 +156,14 @@
       </aside>
 
       <div class="flex-1 min-w-0 flex flex-col">
-        <header class="shrink-0 bg-[#141414] px-4 sm:px-6 pt-[env(safe-area-inset-top,0px)] h-[calc(4rem+env(safe-area-inset-top,0px))] flex items-center gap-3">
+        <header class="shrink-0 bg-gradient-to-r from-white to-[#FBF0F2] border-b border-[#f1dde2] px-4 sm:px-6 pt-[env(safe-area-inset-top,0px)] h-[calc(4rem+env(safe-area-inset-top,0px))] flex items-center gap-3">
           <!-- Abre a barra lateral no celular -->
-          <button type="button" @click="menuAberto = true" class="md:hidden w-10 h-10 -ml-1 rounded-full text-white/90 hover:bg-white/10 active:scale-95 flex items-center justify-center cursor-pointer shrink-0" aria-label="Abrir menu">
+          <button type="button" @click="menuAberto = true" class="md:hidden w-10 h-10 -ml-1 rounded-full text-slate-700 hover:bg-white active:scale-95 flex items-center justify-center cursor-pointer shrink-0" aria-label="Abrir menu">
             <AppIcon name="menu" size="20" />
           </button>
           <!-- Busca de colaborador -->
           <div class="relative flex-1 max-w-md">
-            <div class="flex items-center h-9 rounded-lg bg-white overflow-hidden">
+            <div class="flex items-center h-9 rounded-lg bg-white border border-[#ead3d9] overflow-hidden">
               <AppIcon name="search" size="15" class="text-slate-400 ml-3 shrink-0" />
               <input
                 v-model="busca"
@@ -194,13 +194,13 @@
           </div>
           <!-- Usuário logado, com a opção de sair -->
           <div class="relative ml-auto shrink-0">
-            <button type="button" @click="menuUsuarioAberto = !menuUsuarioAberto" class="flex items-center gap-2.5 h-10 pl-1 pr-1 md:pr-3 rounded-full hover:bg-white/10 cursor-pointer transition" :aria-expanded="menuUsuarioAberto" aria-label="Menu do usuário">
+            <button type="button" @click="menuUsuarioAberto = !menuUsuarioAberto" class="flex items-center gap-2.5 h-10 pl-1 pr-1 md:pr-3 rounded-full hover:bg-white/70 cursor-pointer transition" :aria-expanded="menuUsuarioAberto" aria-label="Menu do usuário">
               <span class="w-8 h-8 rounded-full bg-[#9c2337] text-white flex items-center justify-center text-xs font-semibold">{{ iniciais }}</span>
               <span class="hidden md:block text-left leading-tight">
-                <span class="block text-xs font-semibold text-white max-w-[160px] truncate">{{ usuario.nome }}</span>
-                <span class="block text-[10px] text-white/60 max-w-[160px] truncate">{{ usuario.email }}</span>
+                <span class="block text-xs font-semibold text-slate-900 max-w-[160px] truncate">{{ usuario.nome }}</span>
+                <span class="block text-[10px] text-slate-500 max-w-[160px] truncate">{{ usuario.email }}</span>
               </span>
-              <AppIcon name="chevron-down" size="14" class="hidden md:block text-white/60" />
+              <AppIcon name="chevron-down" size="14" class="hidden md:block text-slate-400" />
             </button>
             <template v-if="menuUsuarioAberto">
               <div class="fixed inset-0 z-40" @click="menuUsuarioAberto = false"></div>
