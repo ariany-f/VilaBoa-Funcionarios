@@ -2011,7 +2011,26 @@ if ($method === 'POST' && ($route === '/academia/video-concluido' || $route === 
 
 // 16.8. Desligamento: aviso com os links de agendamento (homologação e documentos) e o guia da empresa
 if ($method === 'GET' && $route === '/desligamento') {
-    echo json_encode(['sucesso' => true, 'desligamento' => $desligamentoService->paraColaborador($colaboradorLogado)], JSON_UNESCAPED_UNICODE);
+    echo json_encode([
+        'sucesso' => true,
+        'desligamento' => $desligamentoService->paraColaborador($colaboradorLogado),
+        // Para o formulário de homologação no sindicato (menu "Homologação" do portal)
+        'sindicatos' => $homologacaoService->sindicatosUsados(),
+        'documentos_padrao' => HomologacaoService::DOCUMENTOS_PADRAO,
+    ], JSON_UNESCAPED_UNICODE);
+    exit;
+}
+
+if ($method === 'POST' && $route === '/desligamento/homologacao/cancelar') {
+    $resp = $homologacaoService->cancelarPeloColaborador($colaboradorLogado, (string)($body['motivo'] ?? ''));
+    if (!empty($resp['erro'])) {
+        http_response_code($resp['status'] ?? 400);
+        $resp = ['erro' => $resp['erro']];
+    } else {
+        registrarAuditoriaLgpd('COLABORADOR_HOMOLOGACAO_CANCELADA', $colaboradorLogado['matricula']);
+        $resp = ['sucesso' => true, 'desligamento' => $desligamentoService->paraColaborador($colaboradorLogado)];
+    }
+    echo json_encode($resp, JSON_UNESCAPED_UNICODE);
     exit;
 }
 

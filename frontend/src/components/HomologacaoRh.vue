@@ -5,9 +5,9 @@
       <div class="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h3 class="text-sm font-semibold uppercase tracking-wider text-slate-800">Homologação sindical</h3>
-          <p class="text-xs text-slate-500 mt-0.5 max-w-2xl">Indique quem precisa homologar no sindicato. O funcionário recebe o pedido por WhatsApp e e-mail e informa o dia e o horário no Portal do Colaborador; o agendamento aparece aqui, com o local ou o link para acessar na data. Ele recebe a confirmação e o lembrete antes da data, e você recebe um e-mail quando ele agendar.</p>
+          <p class="text-xs text-slate-500 mt-0.5 max-w-2xl">O colaborador agenda a homologação no Portal do Colaborador (menu Homologação): sindicato, dia, horário e o endereço ou o link da reunião on-line. Os agendamentos aparecem aqui para o RH acessar na data e horário. Ele recebe a confirmação e o lembrete antes da data por WhatsApp e e-mail. Se quiser, use "Pedir ao colaborador" para avisá-lo de que precisa agendar.</p>
         </div>
-        <button v-if="pode(colaborador, 'rh_cadernos', 'publicar')" type="button" @click="abrirNovo" class="h-11 px-6 rounded-full bg-[#9c2337] hover:bg-[#831b2d] text-white text-sm font-semibold cursor-pointer shadow-sm">+ Pedir homologação</button>
+        <button v-if="pode(colaborador, 'rh_cadernos', 'publicar')" type="button" @click="abrirNovo" class="h-11 px-6 rounded-full border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-sm font-semibold cursor-pointer">Pedir ao colaborador</button>
       </div>
 
       <div class="flex flex-wrap items-center gap-2">
@@ -26,7 +26,7 @@
     <div v-else-if="!visiveis.length" class="bg-white rounded-2xl border border-dashed border-slate-300 py-14 text-center space-y-2">
       <AppIcon name="calendar" size="28" class="mx-auto text-slate-300" />
       <p class="text-sm text-slate-500">{{ busca ? 'Nenhum agendamento encontrado para essa busca.' : 'Nenhum agendamento nesta aba.' }}</p>
-      <button v-if="!busca && aba === 'aguardando' && pode(colaborador, 'rh_cadernos', 'publicar')" type="button" @click="abrirNovo" class="text-sm font-semibold text-[#9c2337] hover:underline cursor-pointer">Pedir a primeira homologação</button>
+      <button v-if="!busca && aba === 'aguardando' && pode(colaborador, 'rh_cadernos', 'publicar')" type="button" @click="abrirNovo" class="text-sm font-semibold text-[#9c2337] hover:underline cursor-pointer">Pedir a um colaborador que agende</button>
     </div>
     <ul v-else class="grid grid-cols-1 gap-3 md:grid-cols-2">
       <li v-for="h in visiveis" :key="h.id" class="bg-white rounded-2xl border border-slate-200 p-5 flex flex-col gap-3">
@@ -154,7 +154,7 @@
     <!-- Wizard de novo agendamento -->
     <WizardCadastro
       :aberto="wizardAberto"
-      titulo="Pedir homologação no sindicato"
+      titulo="Pedir ao colaborador que agende"
       descricao="Quem precisa homologar, o sindicato e o que levar. O colaborador escolhe o dia e o horário pelo portal."
       :passos="passos"
       v-model:passo="passo"

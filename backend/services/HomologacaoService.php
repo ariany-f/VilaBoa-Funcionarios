@@ -9,12 +9,14 @@ require_once __DIR__ . '/EmpresaService.php';
 /**
  * Homologação sindical (rescisão de colaborador demitido assistida pelo sindicato).
  *
- * Fluxo: o RH indica no painel quem precisa homologar no sindicato (solicitação). O funcionário recebe
- * o pedido por WhatsApp + e-mail e escolhe o dia e o horário no Portal do Colaborador (aviso de desligamento).
- * O RH vê os agendamentos no painel, com data, hora, local e link de acesso (quando for on-line).
+ * Fluxo: o funcionário agenda a homologação no Portal do Colaborador (menu "Homologação"): sindicato,
+ * dia, horário, endereço ou link da reunião on-line. O RH vê os agendamentos no painel, com data, hora,
+ * local e link para acessar na data. Opcionalmente o RH pode antes pedir ao funcionário que agende
+ * (pedido "aguardando", com aviso por WhatsApp + e-mail).
  * Avisos por WhatsApp + e-mail: pedido para agendar, cobrança se não agendar em COBRANCA_DIAS,
  * confirmação do agendamento, lembrete antes da data (cron/lembretes_homologacao.php) e aviso ao
- * remarcar/cancelar. Quem pediu (usuário do RH) recebe um e-mail quando o funcionário agenda ou altera.
+ * remarcar/cancelar. O RH recebe um e-mail quando o funcionário agenda, altera ou cancela: vai para quem
+ * fez o pedido ou, se o funcionário agendou sozinho, para VB_EMAIL_RH (se configurado).
  * Se o funcionário não conseguir, o RH ainda pode agendar por ele ("Agendar pelo colaborador").
  * Dados em data/homologacoes.json; as mensagens vão para as filas de WhatsApp e e-mail.
  *
@@ -250,7 +252,7 @@ class HomologacaoService
      */
     public function agendarPeloColaborador(array $colab, array $dados): array
     {
-        $resposta = ['erro' => 'Não há pedido de homologação no sindicato para você. Fale com o RH.', 'status' => 404];
+        $resposta = null;
         $paraRh = null;
         $this->transacao(function (array &$lista) use ($colab, $dados, &$resposta, &$paraRh) {
             foreach ($lista as &$h) {
@@ -281,8 +283,60 @@ class HomologacaoService
                     'evento' => $primeiro ? 'Agendado pelo colaborador para ' . $h['data_hora'] : 'Colaborador alterou de ' . $anterior . ' para ' . $h['data_hora'],
                 ];
                 $this->disparar($h, 'confirmacao', 'colaborador');
-                $paraRh = [$h, $primeiro, $anterior];
+                $paraRh = [$h, $primeiro ? 'agendou' : 'alterou', $anterior];
                 $resposta = ['sucesso' => true, 'homologacao' => $h];
+                return;
+            }
+            unset($h);
+
+            // Sem pedido do RH: o próprio funcionário abre o agendamento
+            $campos = $this->validarAgendamento($dados + ['documentos' => self::DOCUMENTOS_PADRAO]);
+            if (isset($campos['erro'])) { $resposta = $campos; return; }
+            $contatos = $this->validarContatos($dados, $colab);
+            if (isset($contatos['erro'])) { $resposta = $contatos; return; }
+            $dataDemissao = trim((string)($dados['data_demissao'] ?? ''));
+            if ($dataDemissao !== '' && !preg_match('/^\d{4}-\d{2}-\d{2}$/', $dataDemissao)) { $resposta = ['erro' => 'Data da demissão inválida.', 'status' => 422]; return; }
+            $h = [
+                'id' => 'HOM-' . date('YmdHis') . '-' . substr(md5(uniqid('', true)), 0, 5),
+                'matricula' => $colab['matricula'],
+                'colaborador_id' => (int)$colab['id'],
+                'colaborador_nome' => $colab['nome'],
+                'cargo' => $colab['cargo'] ?? '',
+                'empresa' => EmpresaService::doColaborador($colab),
+                'data_demissao' => $dataDemissao,
+                'lembrete_dias' => 2,
+                'status' => 'agendado',
+                'agendado_por' => 'colaborador',
+                'agendado_em' => date('Y-m-d H:i:s'),
+                'criado_por' => $colab['matricula'],
+                'criado_em' => date('Y-m-d H:i:s'),
+                'lembrete_enviado_em' => null,
+                'cobranca_enviada_em' => null,
+                'envios' => [],
+                'historico' => [['em' => date('Y-m-d H:i:s'), 'por' => $colab['matricula'], 'evento' => 'Agendado pelo colaborador no portal']],
+            ] + $contatos + $campos;
+            $this->disparar($h, 'confirmacao', 'colaborador');
+            $lista[] = $h;
+            $paraRh = [$h, 'agendou', ''];
+            $resposta = ['sucesso' => true, 'homologacao' => $h];
+        });
+        if ($paraRh) $this->avisarRh(...$paraRh);
+        return $resposta;
+    }
+
+    /** O funcionário desiste do agendamento que ele mesmo fez (ex.: marcou errado). */
+    public function cancelarPeloColaborador(array $colab, string $motivo = ''): array
+    {
+        $resposta = ['erro' => 'Você não tem homologação agendada.', 'status' => 404];
+        $paraRh = null;
+        $this->transacao(function (array &$lista) use ($colab, $motivo, &$resposta, &$paraRh) {
+            foreach ($lista as &$h) {
+                if ($h['matricula'] !== $colab['matricula'] || !in_array($h['status'], self::COM_DATA, true)) continue;
+                $h['motivo_alteracao'] = mb_substr(trim($motivo), 0, 200);
+                $h['historico'][] = ['em' => date('Y-m-d H:i:s'), 'por' => $colab['matricula'], 'evento' => 'Cancelado pelo colaborador', 'motivo' => $h['motivo_alteracao']];
+                $h['status'] = 'cancelado';
+                $paraRh = [$h, 'cancelou', $h['data_hora']];
+                $resposta = ['sucesso' => true];
                 return;
             }
         });
@@ -425,21 +479,23 @@ class HomologacaoService
         if ($chegou && $h['status'] === 'agendado' && $tipo !== 'cancelamento') $h['status'] = 'enviado';
     }
 
-    /** E-mail para quem pediu a homologação no RH quando o funcionário agenda ou muda a data. */
-    private function avisarRh(array $h, bool $primeiro, string $anterior): void
+    /** E-mail para o RH (quem pediu, ou VB_EMAIL_RH) quando o funcionário agenda, altera ou cancela. */
+    private function avisarRh(array $h, string $acao, string $anterior): void
     {
         $destino = (string)($h['criado_por'] ?? '');
+        if (!filter_var($destino, FILTER_VALIDATE_EMAIL)) $destino = (string)(getenv('VB_EMAIL_RH') ?: '');
         if (!filter_var($destino, FILTER_VALIDATE_EMAIL)) return;
         $ts = strtotime($h['data_hora']);
         $quando = date('d/m/Y \à\s H:i', $ts);
-        $assunto = ($primeiro ? 'Homologação agendada: ' : 'Homologação alterada: ') . $h['colaborador_nome'] . ' - ' . $quando;
-        $texto = "{$h['colaborador_nome']} (matrícula {$h['matricula']}) " . ($primeiro ? 'agendou' : 'alterou') . " a homologação no sindicato pelo Portal do Colaborador.\n\n"
-            . ($primeiro ? '' : 'Data anterior: ' . date('d/m/Y \à\s H:i', strtotime($anterior)) . "\n")
+        $assunto = ['agendou' => 'Homologação agendada: ', 'alterou' => 'Homologação alterada: ', 'cancelou' => 'Homologação cancelada: '][$acao] . $h['colaborador_nome'] . ' - ' . $quando;
+        $texto = "{$h['colaborador_nome']} (matrícula {$h['matricula']}) {$acao} a homologação no sindicato pelo Portal do Colaborador.\n\n"
+            . ($acao === 'alterou' ? 'Data anterior: ' . date('d/m/Y \à\s H:i', strtotime($anterior)) . "\n" : '')
+            . (!empty($h['motivo_alteracao']) && $acao === 'cancelou' ? "Motivo: {$h['motivo_alteracao']}\n" : '')
             . "Quando: {$quando}\nSindicato: {$h['sindicato']}"
             . (!empty($h['local']) ? "\nLocal: {$h['local']}" : '')
             . (!empty($h['link']) ? "\nLink para acessar: {$h['link']}" : '')
             . "\n\nO agendamento está no Painel do RH > Desligamentos > Homologação sindical.";
-        $this->email->enviar((int)$h['colaborador_id'], $h['colaborador_nome'], $destino, $assunto, $texto, 'homologacao_rh', ['homologacao_id' => $h['id'], 'evento' => $primeiro ? 'agendado_colaborador' : 'alterado_colaborador']);
+        $this->email->enviar((int)$h['colaborador_id'], $h['colaborador_nome'], $destino, $assunto, $texto, 'homologacao_rh', ['homologacao_id' => $h['id'], 'evento' => $acao . '_colaborador']);
     }
 
     private function mensagem(array $h, string $tipo): array

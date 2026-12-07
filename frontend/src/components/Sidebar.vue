@@ -177,7 +177,8 @@ const todosModulos = [
   { id: 'escala', rotulo: 'Escala de Folgas', icone: 'calendar-check' },
   { id: 'epis', rotulo: 'Ficha de EPI', icone: 'hard-hat' },
   { id: 'cadernos', rotulo: 'Políticas Internas', icone: 'landmark' },
-  { id: 'academia', rotulo: 'Treinamentos', icone: 'graduation-cap' }
+  { id: 'academia', rotulo: 'Treinamentos', icone: 'graduation-cap' },
+  { id: 'homologacao', rotulo: 'Homologação', icone: 'calendar-check' }
 ];
 
 // O Painel do RH agora fica separado, em /admin

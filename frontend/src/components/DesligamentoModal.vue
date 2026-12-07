@@ -89,6 +89,7 @@
                 </button>
               </div>
               <button v-else-if="item.podeDesfazer" type="button" @click="marcar(item.tipo, false)" class="text-[11px] text-slate-500 underline cursor-pointer">Ainda não agendei</button>
+              <button v-if="item.tipo === 'homologacao' && !item.agendado" type="button" @click="$emit('ir-homologacao')" class="block text-[11px] font-semibold text-[#9c2337] underline cursor-pointer">Sua homologação é no sindicato? Agende aqui</button>
             </template>
           </section>
 
@@ -119,7 +120,7 @@ const props = defineProps({
   aberto: { type: Boolean, default: false },
   dados: { type: Object, default: null }
 });
-const emit = defineEmits(['fechar', 'atualizado']);
+const emit = defineEmits(['fechar', 'atualizado', 'ir-homologacao']);
 
 const salvando = ref('');
 const erro = ref('');
