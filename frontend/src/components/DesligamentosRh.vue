@@ -3,7 +3,7 @@
     <div class="flex flex-wrap items-start justify-between gap-3">
       <div>
         <h3 class="text-sm font-semibold uppercase tracking-wider text-slate-800">Aviso de desligamento no portal</h3>
-        <p class="text-xs text-slate-500 mt-0.5 max-w-2xl">Na data de demissão, o colaborador vê um aviso no portal com os links para agendar a homologação com o DP e a retirada da documentação, e o Guia de Desligamento da empresa. O aviso some quando ele confirma os dois agendamentos. Se a homologação for no sindicato, peça abaixo em "Homologação sindical": o colaborador informa o dia e o horário pelo portal.</p>
+        <p class="text-xs text-slate-500 mt-0.5 max-w-2xl">Na data de demissão, o colaborador vê um aviso no portal com os links para agendar a homologação com o DP e a retirada da documentação, e o Guia de Desligamento da empresa. O aviso some quando ele confirma os dois agendamentos. Se a homologação for no sindicato, o colaborador agenda pelo menu Homologação do portal e o agendamento aparece em "Homologação sindical".</p>
       </div>
       <button v-if="pode(colaborador, 'rh_cadernos', 'publicar')" type="button" @click="abrirNovo" class="h-11 px-6 rounded-full border border-slate-300 hover:bg-slate-50 text-slate-800 text-sm font-semibold cursor-pointer">+ Registrar desligamento</button>
     </div>
