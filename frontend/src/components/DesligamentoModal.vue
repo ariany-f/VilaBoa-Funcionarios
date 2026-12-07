@@ -45,7 +45,7 @@
                 </label>
                 <label class="block text-xs font-medium text-slate-700 space-y-1">
                   <span>Link da reunião <span class="text-slate-400 font-normal">(se for on-line)</span></span>
-                  <input v-model="form.link" type="url" inputmode="url" maxlength="500" class="campo" placeholder="https://..." />
+                  <input v-model="form.link" type="text" inputmode="url" maxlength="500" class="campo" placeholder="https://..." />
                 </label>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                   <label class="block text-xs font-medium text-slate-700 space-y-1">

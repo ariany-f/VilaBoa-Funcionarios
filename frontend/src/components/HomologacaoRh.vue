@@ -129,7 +129,7 @@
       </label>
       <label class="block text-xs font-medium text-slate-700 space-y-1.5">
         <span>Link da reunião <span class="text-slate-400 font-normal">(se for on-line)</span></span>
-        <input v-model="novaData.link" type="url" maxlength="500" placeholder="https://..." class="campo h-11" />
+        <input v-model="novaData.link" type="text" inputmode="url" maxlength="500" placeholder="https://..." class="campo h-11" />
       </label>
       <label v-if="paraRemarcar?.status !== 'aguardando'" class="block text-xs font-medium text-slate-700 space-y-1.5">
         <span>Motivo <span class="text-slate-400 font-normal">(vai na mensagem, opcional)</span></span>
